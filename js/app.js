@@ -7,7 +7,7 @@ import { createSiteActions, bookingStore } from "./js/site-actions.js";
 import { auditSite } from "./js/conformance.js";
 
 const $ = (s) => document.querySelector(s);
-const PEER_DEFAULT_BASE = "https://raw.githubusercontent.com/bubu-agent/sehatdesa-apotek/main/apotek/";
+const PEER_DEFAULT_BASE = "https://cdn.jsdelivr.net/gh/bubu-agent/sehatdesa-apotek@main/";
 const PEER_PAGES_BASE = "https://bubu-agent.github.io/sehatdesa-apotek/";
 
 let peerBase = PEER_DEFAULT_BASE;

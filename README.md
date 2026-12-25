@@ -82,7 +82,7 @@ No build step, no backend, no key required (Demo mode).
 
 ## Tests
 
-`tests/` in the workspace (not shipped) drives the runtime in Node with a mock
+`~/workspace/hackathon-cognizant/tests-e2e.mjs` (not shipped) drives the runtime in Node with a mock
 fetch serving both origins: manifest/network validation, all four sample
 flows (triage, facility finder, booking, peer stock), red-flag urgency, and
 the auditor against both sites — 17 checks, all passing.
