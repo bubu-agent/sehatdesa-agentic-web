@@ -1,10 +1,10 @@
 // SehatDesa app wiring: loads the published artifacts, registers the site
 // actions, starts the browser runtime, and drives the chat UI.
 
-import { createRuntime } from "./js/runtime.js";
-import { createDemoEngine } from "./js/demo-engine.js";
-import { createSiteActions, bookingStore } from "./js/site-actions.js";
-import { auditSite } from "./js/conformance.js";
+import { createRuntime } from "./runtime.js";
+import { createDemoEngine } from "./demo-engine.js";
+import { createSiteActions, bookingStore } from "./site-actions.js";
+import { auditSite } from "./conformance.js";
 
 const $ = (s) => document.querySelector(s);
 const PEER_DEFAULT_BASE = "https://cdn.jsdelivr.net/gh/bubu-agent/sehatdesa-apotek@main/";
@@ -82,7 +82,16 @@ function modal({ title, body, confirmLabel, cancelLabel }) {
     box.appendChild(row);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
-    ok.focus();
+    // Fail-closed focus: focus the dialog box itself (tabindex=-1), NEVER
+    // either button. The Enter keypress that sent the chat message is still
+    // being processed when this modal opens; whichever button is focused at
+    // that moment gets clicked by that same keypress — Confirm would silently
+    // approve the write/peer contact, Decline would silently refuse it. A
+    // focused <div> ignores Enter, so the visitor must deliberately click
+    // (or Tab to) a button. This modal is the only gate for booking writes
+    // and peer contact, so it must never be auto-answered.
+    box.tabIndex = -1;
+    box.focus();
   });
 }
 
@@ -197,7 +206,11 @@ async function init() {
     renderBookings();
   };
   $("#send-btn").addEventListener("click", send);
-  $("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  $("#chat-input").addEventListener("keydown", (e) => {
+    // While a confirm/consent modal is open, Enter must not send: the modal
+    // owns the keyboard until the visitor answers it.
+    if (e.key === "Enter" && !document.querySelector(".modal-overlay")) send();
+  });
   document.querySelectorAll("[data-sample]").forEach((b) =>
     b.addEventListener("click", () => { $("#chat-input").value = b.dataset.sample; send(); }));
 
