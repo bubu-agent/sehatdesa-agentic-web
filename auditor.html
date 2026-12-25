@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Agentic Web Conformance Auditor — SehatDesa</title>
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Conformance Auditor</h1>
+    <p class="tagline">MVP Profile 0.3 — section 6 interoperability checks for any open agentic website</p>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <p>Paste the base URL of an open agentic website (the folder that holds its <code>agent-manifest.json</code>).
+    The auditor fetches only public artifacts and sends no key anywhere.</p>
+    <div class="composer">
+      <input id="site-url" type="text" value="https://bubu-agent.github.io/sehatdesa-agentic-web/" placeholder="https://example.com/agents/">
+      <button id="audit-btn" class="btn primary">Audit</button>
+    </div>
+    <div id="audit-results" style="margin-top:12px"></div>
+    <p><a href="./index.html">← Back to SehatDesa</a></p>
+  </section>
+</main>
+<script type="module">
+import { auditSite } from "./js/conformance.js";
+document.getElementById("audit-btn").addEventListener("click", async () => {
+  const box = document.getElementById("audit-results");
+  const url = document.getElementById("site-url").value.trim();
+  box.innerHTML = "<em>Running the 7 interoperability checks…</em>";
+  try {
+    const res = await auditSite(url);
+    box.innerHTML = res.checks.map((c) =>
+      `<div class="audit-line ${c.status}"><strong>${c.status === "pass" ? "PASS" : "FAIL"}</strong> — ${c.label}<br><span>${c.detail.replace(/</g, "&lt;")}</span></div>`).join("");
+  } catch (e) {
+    box.innerHTML = `<div class="audit-line fail"><strong>FAIL</strong> — audit could not run: ${String(e.message || e).replace(/</g, "&lt;")}</div>`;
+  }
+});
+</script>
+</body>
+</html>

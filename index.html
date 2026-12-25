@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehatDesa — Open Agentic Village Health Post</title>
+<meta name="description" content="An open agentic website (Worldwide Agentic Web MVP Profile 0.3): a village health-post assistant that triages symptoms, finds the nearest clinic, books visits, and asks a pharmacy peer network about medicine stock — all running in your browser.">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>🌿 SehatDesa</h1>
+    <p class="tagline">Open agentic village health post — agents that run in your browser</p>
+  </div>
+  <div class="badges">
+    <span class="badge">MVP Profile 0.3</span>
+    <span class="badge">Open source (MIT)</span>
+    <span class="badge">No key needed — Demo mode</span>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="mode-panel">
+    <p id="mode-label">Demo mode (no LLM) — the agent network runs on built-in rules so anyone can try it with no key.</p>
+    <details>
+      <summary>Settings — LLM router &amp; your key (BYOK)</summary>
+      <form id="settings-form">
+        <label><input type="checkbox" id="demo-toggle"> Demo mode (no LLM key needed)</label>
+        <label>Router (OpenAI-compatible)
+          <input type="text" id="router" value="https://api.otari.ai/api/v1" readonly>
+        </label>
+        <label>Model
+          <input type="text" id="model" value="openai/gpt-4o-mini">
+        </label>
+        <label>Your Otari / OpenAI-compatible key (stored only in this browser, sent only to the router)
+          <input type="password" id="api-key" placeholder="otari_… or sk-…" autocomplete="off">
+        </label>
+        <div class="row">
+          <button class="btn primary" type="submit">Save settings</button>
+          <button class="btn" type="button" id="clear-key">Delete stored key</button>
+        </div>
+        <p class="hint">Your key never leaves this browser except to the router you chose. It is never sent to the pharmacy peer or any other site.</p>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel chat-panel">
+    <h2>Talk to the health post</h2>
+    <div id="chat" aria-live="polite"></div>
+    <div class="samples">
+      <button data-sample="I have a fever and a cough for two days. What should I do?">Fever + cough</button>
+      <button data-sample="Where is the nearest health clinic that is open now?">Nearest clinic</button>
+      <button data-sample="Book a visit for tomorrow morning.">Book a visit</button>
+      <button data-sample="Is paracetamol in stock at the pharmacy?">Paracetamol stock</button>
+    </div>
+    <div class="composer">
+      <input id="chat-input" type="text" placeholder="Describe a symptom, or ask for a clinic, a booking, or medicine stock…" autocomplete="off">
+      <button id="send-btn" class="btn primary">Send</button>
+    </div>
+    <p class="hint">Triage here is guidance only, never a diagnosis. In an emergency, go to the nearest hospital now.</p>
+  </section>
+
+  <section class="panel">
+    <h2>How it works — the agent network</h2>
+    <p>The site publishes a public <a href="./agent-manifest.json"><code>agent-manifest.json</code></a> and a resolved network definition
+    <a href="./sehatdesa_health_post.network.json"><code>sehatdesa_health_post.network.json</code></a> (Neuro SAN data model, JSON).
+    The browser runtime (<a href="./js/runtime.js"><code>js/runtime.js</code></a>) validates them, then runs the front agent
+    <strong>sehatdesa_assistant</strong>, which delegates to <strong>triage_agent</strong> and <strong>facility_agent</strong>,
+    calls registered site actions (<code>website_get_facilities</code>, <code>website_get_visit_slots</code>,
+    <code>website_book_visit</code>), and — only after you approve — loads the <strong>apotek_stock</strong> peer network from
+    another origin and runs it locally in your browser. Peer links live in <a href="./links.json"><code>links.json</code></a>.
+    Other sites and agents can drive this site through <code>window.OpenAgenticWeb</code> (<code>manifest</code>, <code>run</code>,
+    <code>callTool</code>, <code>getState</code>).</p>
+    <p>Execution is bounded (max 12 steps, depth 3, 5 remote calls, 120 s) and fail-closed: an invalid network, a denied
+    origin, or an over-budget request stops with a visible error instead of a made-up answer.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Execution trace</h2>
+    <p class="hint">Every agent handoff, tool call, peer contact and consent decision — no secrets shown.</p>
+    <div id="trace"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Your bookings on this browser</h2>
+    <div id="bookings"><em>No visits booked yet on this browser.</em></div>
+  </section>
+
+  <section class="panel">
+    <h2>Conformance auditor — check any open agentic website</h2>
+    <p>Seven checks from MVP Profile 0.3, section 6: manifest, network, peer links, peer loading, BYOK hygiene,
+    private-context rules, and execution limits. This is the extra community tool built for this project.</p>
+    <p><button id="run-audit" class="btn primary">Audit this site</button>
+    <a class="btn" href="./auditor.html">Open the standalone auditor</a></p>
+    <div id="audit-results"></div>
+  </section>
+</main>
+
+<footer>
+  <p>SehatDesa is open source under the MIT License. Facility and stock data on this demo are a small sample dataset for the
+  Jatiwangi area, not live health records. Triage is guidance only — a health worker must confirm it.</p>
+  <p><a href="https://github.com/bubu-agent/sehatdesa-agentic-web">GitHub repository</a> ·
+  <a href="./agent-manifest.json">agent-manifest.json</a> ·
+  <a href="./.well-known/agent-card.json">A2A agent card</a></p>
+</footer>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
